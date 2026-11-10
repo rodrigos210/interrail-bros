@@ -325,3 +325,76 @@ LEVEL_9 = [
     # 12
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTmm......"
 ]
+
+
+# ===========================================================================
+# LEVEL CONFIG
+# Everything country-specific lives here, so a new level = new data, no code.
+# All x/y positions are WORLD coordinates (pixels from the level's left edge).
+#
+#   name         short code shown on the map
+#   layout       tile grid above (rows may have different lengths; they are
+#                padded with "." automatically)
+#   backgrounds  list of {"path", "x", "y", "parallax"}  (parallax 0 = fixed)
+#   signs        list of {"path", "x", "y"}
+#   texts        list of {"text", "x", "y", "size", "color"}
+#   intro        {"text", "x", "y", "width", "color"} or None
+#   sleep_monsters  list of (x, y) positions
+# ===========================================================================
+
+GROUND_Y = 512 - 140  # SCREEN_HEIGHT - 140: just above the ground row
+
+LEVELS = [
+    {
+        "name": "POL",
+        "layout": LEVEL_1,
+        "backgrounds": [
+            {"path": "visuals/backgrounds/pol_bg_5.png", "x": 0, "y": -100, "parallax": 0.05},
+        ],
+        "signs": [
+            {"path": "visuals/placas/warsaw_placa.png", "x": 170, "y": 512 - 150},
+        ],
+        "texts": [
+            {"text": "Pica",     "x": 20,   "y": 512 - 190, "size": 15, "color": "white"},
+            {"text": "KRAKÓW",   "x": 1300, "y": 512 - 200, "size": 32, "color": (40, 40, 40)},
+            {"text": "OŚWIĘCIM", "x": 2500, "y": 512 - 200, "size": 32, "color": (40, 40, 40)},
+        ],
+        "intro": {
+            "text": (
+                "Olá, amigo! Bem vindo à Polónia.\n"
+                "Os controlos são muito simples,\n"
+                "é tudo nas setas por isso tu safas-te\n"
+                "Neste nível, para te ajudar, prendi o pica.\n"
+                "Mas nos próximos ele vai te logicamente perseguir \n"
+                "e não há como te livrares dele."
+            ),
+            "x": 100, "y": 512 - 400, "width": 500, "color": (255, 255, 255),
+        },
+        "sleep_monsters": [(600, GROUND_Y)],
+    },
+    # --- Placeholders: replace texts/backgrounds/signs as you make the art ---
+    {"name": "AUS", "layout": LEVEL_2, "backgrounds": [], "signs": [],
+     "texts": [{"text": "WIEN", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "intro": None, "sleep_monsters": []},
+    {"name": "SVK", "layout": LEVEL_3, "backgrounds": [], "signs": [],
+     "texts": [{"text": "BRATISLAVA", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "intro": None, "sleep_monsters": []},
+    {"name": "HUN", "layout": LEVEL_4, "backgrounds": [], "signs": [],
+     "texts": [{"text": "BUDAPEST", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "intro": None, "sleep_monsters": []},
+    {"name": "SER", "layout": LEVEL_5, "backgrounds": [], "signs": [],
+     "texts": [{"text": "BEOGRAD", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "intro": None, "sleep_monsters": []},
+    {"name": "MON", "layout": LEVEL_6, "backgrounds": [], "signs": [],
+     "texts": [{"text": "MONTENEGRO", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "intro": None, "sleep_monsters": []},
+    {"name": "BHZ", "layout": LEVEL_7, "backgrounds": [], "signs": [],
+     "texts": [{"text": "SARAJEVO", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "intro": None, "sleep_monsters": []},
+    {"name": "CRO", "layout": LEVEL_8, "backgrounds": [], "signs": [],
+     "texts": [{"text": "ZAGREB", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "intro": None, "sleep_monsters": []},
+    {"name": "SVN", "layout": LEVEL_9, "backgrounds": [], "signs": [],
+     "texts": [{"text": "LJUBLJANA", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "intro": None, "sleep_monsters": []},
+]

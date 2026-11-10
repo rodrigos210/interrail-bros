@@ -2,6 +2,18 @@
 
 import pygame
 
+FONT_PATH = "ui/LowresPixel-Regular.otf"
+_FONT_CACHE = {}
+
+
+def get_font(size):
+    # Loading a font from disk every frame is slow (very noticeable on the Pi),
+    # so each size is loaded once and reused.
+    if size not in _FONT_CACHE:
+        _FONT_CACHE[size] = pygame.font.Font(FONT_PATH, size)
+    return _FONT_CACHE[size]
+
+
 def draw_text(
     screen,
     text,
@@ -11,7 +23,7 @@ def draw_text(
     color=(0, 0, 0),
     center=True
 ):
-    font = pygame.font.Font("ui/LowresPixel-Regular.otf", size)
+    font = get_font(size)
     text_surface = font.render(text, True, color)
     text_rect = text_surface.get_rect()
 

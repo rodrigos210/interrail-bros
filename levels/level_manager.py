@@ -1,13 +1,5 @@
 import pygame
-from levels.level_data import (
-    LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4, LEVEL_5,
-    LEVEL_6, LEVEL_7, LEVEL_8, LEVEL_9
-)
-
-LEVEL_DATA = [
-    LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4, LEVEL_5,
-    LEVEL_6, LEVEL_7, LEVEL_8, LEVEL_9
-]
+from levels.level_data import LEVELS
 
 class LevelManager:
     def __init__(self):
@@ -33,9 +25,9 @@ class LevelManager:
     def get_selected_level(self):
         return self.levels[self.selected_index]
 
-    def get_selected_layout(self):
-        """Return the tile layout for the currently selected level."""
-        return LEVEL_DATA[self.selected_index]
+    def get_selected_config(self):
+        """Return the full config (layout, texts, backgrounds...) of the selected level."""
+        return LEVELS[self.selected_index]
 
     def advance(self):
         """Mark current level complete and move on. Returns True if more levels remain."""

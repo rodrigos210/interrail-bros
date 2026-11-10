@@ -2,149 +2,82 @@
 
 import pygame
 from settings import SCREEN_HEIGHT, CAMERA_LEFT_THRESHOLD, CAMERA_RIGHT_THRESHOLD, SCREEN_WIDTH
-from levels.level_data import LEVEL_1
+from levels.level_data import LEVELS
 from ui.text import draw_text
-from player import Player
 import math
 
 
 TILE_SIZE = 40
+GROUND_ROWS = (10, 11, 12)  # the level ends at the last column with ground in these rows
+
+# Images are loaded once and shared by every Level instance (matters on the Pi).
+_IMAGE_CACHE = {}
+
+def load_image(path):
+    if path not in _IMAGE_CACHE:
+        _IMAGE_CACHE[path] = pygame.image.load(path).convert_alpha()
+    return _IMAGE_CACHE[path]
+
 
 class Level:
-    def __init__(self, layout=None):
-        if layout is None:
-            layout = LEVEL_1
+    def __init__(self, config=None):
+        if config is None:
+            config = LEVELS[0]
 
-        self.layout = layout
+        self.config = config
+        # Pad ragged rows so every row has the same width
+        width_tiles = max(len(row) for row in config["layout"])
+        self.layout = [row.ljust(width_tiles, ".") for row in config["layout"]]
+
         self.platforms = []
         self.revisor_spawns = []
 
         self.ui_font = pygame.font.Font("ui/LowresPixel-Regular.otf", 18)
 
         self.platform_tiles = {
-            "#": pygame.image.load("visuals/platform1.png").convert_alpha(),
-            "W": pygame.image.load("visuals/plataformas/parede_teste.png").convert_alpha(),
-            "T": pygame.image.load("visuals/plataformas/terra1.png").convert_alpha(),
-            "R": pygame.image.load("visuals/plataformas/relva1.png").convert_alpha(),
-            "w": pygame.image.load("visuals/plataformas/parede_teste3.png").convert_alpha(),
-            "M": pygame.image.load("visuals/plataformas/madeira1.png").convert_alpha(),
-            "m": pygame.image.load("visuals/plataformas/madeira2.png").convert_alpha(),
-            "S": pygame.image.load("visuals/plataformas/stone_c3.png").convert_alpha(),
-            "s": pygame.image.load("visuals/plataformas/stone_c2.png").convert_alpha(),
-            "A": pygame.image.load("visuals/plataformas/sand.png").convert_alpha(),
-            "a": pygame.image.load("visuals/plataformas/sand2.png").convert_alpha()
+            "#": load_image("visuals/platform1.png"),
+            "W": load_image("visuals/plataformas/parede_teste.png"),
+            "T": load_image("visuals/plataformas/terra1.png"),
+            "R": load_image("visuals/plataformas/relva1.png"),
+            "w": load_image("visuals/plataformas/parede_teste3.png"),
+            "M": load_image("visuals/plataformas/madeira1.png"),
+            "m": load_image("visuals/plataformas/madeira2.png"),
+            "S": load_image("visuals/plataformas/stone_c3.png"),
+            "s": load_image("visuals/plataformas/stone_c2.png"),
+            "A": load_image("visuals/plataformas/sand.png"),
+            "a": load_image("visuals/plataformas/sand2.png"),
         }
         self.load_level(self.layout)
 
-        # floor_height = self.platform_tiles["#"].get_height()
-        # self.floor = pygame.Rect(
-        #     0,
-        #     SCREEN_HEIGHT - TILE_SIZE,
-        #     5000,
-        #     TILE_SIZE
-        # )
-
-        # self.floor = pygame.Rect(0, SCREEN_HEIGHT - 40, 5000, 40)
         self.world_shift = 0
-        self.level_width = len(self.layout[0]) * TILE_SIZE
 
+        # The level ends at the last column that has ground under it.
+        last_ground_col = self.find_last_ground_col()
+        self.level_width = max((last_ground_col + 1) * TILE_SIZE, SCREEN_WIDTH)
+
+        # --- Country-specific decoration, all from config ---
         self.background_images = [
-            # {
-            #     "name": "palace1",
-            #     "img": pygame.image.load(
-            #         "visuals/backgrounds/pol_bg_1.png"
-            #     ).convert_alpha(),
-            #     "x": 1000,
-            #     "y": SCREEN_HEIGHT - 300,
-            #     "parallax": 0.4
-            # },
-            # {
-            #     "name": "far_bg_1",
-            #     "img": pygame.image.load(
-            #         "visuals/backgrounds/pol_bg_2.png"
-            #     ).convert_alpha(),
-            #     "x": 0,
-            #     "y": 0,
-            #     "parallax": 0.1
-            # },
-            {
-                "name": "far_bg_2",
-                "img": pygame.image.load(
-                    "visuals/backgrounds/pol_bg_5.png"
-                ).convert_alpha(),
-                "x": 0,
-                "y": -100,
-                "parallax": 0.05
-            }
+            {"img": load_image(bg["path"]), "x": bg["x"], "y": bg["y"], "parallax": bg["parallax"]}
+            for bg in config.get("backgrounds", [])
         ]
-
-
-        self.sign_images = {
-            "Warsaw": pygame.image.load(
-                "visuals/placas/warsaw_placa.png"
-            ).convert_alpha()
-        }
-
         self.background_signs = [
-            {
-                "name": "Warsaw",
-                "x": 170,
-                "y": SCREEN_HEIGHT - 150
-            }
+            {"img": load_image(s["path"]), "x": s["x"], "y": s["y"]}
+            for s in config.get("signs", [])
         ]
-
-        self.intro_text = {
-            "text": (
-                "Olá, amigo! Bem vindo à Polónia.\n"
-                "Os controlos são muito simples,\n"
-                "é tudo nas setas por isso tu safas-te\n"
-                "Neste nível, para te ajudar, prendi o pica.\n"
-                "Mas nos próximos ele vai te logicamente perseguir \n"
-                "e não há como te livrares dele."
-            ),
-            "x": 100,
-            "y": SCREEN_HEIGHT - 400,
-            "width": 500,
-            "size": 25,
-            "color": (255, 255, 255)
-        }
-
-        self.background_texts = [
-            {
-                "text": "Pica",
-                "x": 20,
-                "y": SCREEN_HEIGHT - 190,
-                "size": 15,
-                "color": "white"
-            },
-            {
-                "text": "KRAKÓW",
-                "x": 1300,
-                "y": SCREEN_HEIGHT - 200,
-                "size": 32,
-                "color": (40, 40, 40)
-            },
-            {
-                "text": "OŚWIĘCIM",
-                "x": 2500,
-                "y": SCREEN_HEIGHT - 200,
-                "size": 32,
-                "color": (40, 40, 40)
-            }
-        ]
-
+        self.background_texts = [dict(t) for t in config.get("texts", [])]
+        self.intro_text = dict(config["intro"]) if config.get("intro") else None
 
         self.sleep_monsters = [
             {
-                "rect": pygame.Rect(600, SCREEN_HEIGHT - 140, 32, 32),
-                "base_x": 600,
-                "base_y": SCREEN_HEIGHT - 140,
+                "rect": pygame.Rect(x, y, 32, 32),
+                "base_x": x,
+                "base_y": y,
                 "phase": 0,
                 "alive": True
             }
+            for (x, y) in config.get("sleep_monsters", [])
         ]
 
-        
         self.revisors = []
 
         REVISOR_WIDTH = 30
@@ -173,46 +106,39 @@ class Level:
                 "velocity_y": 0
             })
 
-
-        # self.revisors = [
-        #     {
-        #         "rect": pygame.Rect(1000, SCREEN_HEIGHT - 90, 30, 50),
-        #         "base_x": 0, 
-        #         "base_y": SCREEN_HEIGHT-90,
-        #         "direction": -1,
-        #         "speed": 1.2,
-        #         "walk_timer": 0,
-        #         "frame_index": 0,
-        #         "alive": True,
-        #         "velocity_y": 0
-        #     }
-        # ]
-
-
         self.state = "intro"
+        self.finished = False
         self.intro_duration = 2500
         self.intro_start_time = pygame.time.get_ticks()
         self.intro_walk_distance = 80
         self.intro_start_x = None
-        self.exit_train_rect = pygame.Rect(self.level_width-200, SCREEN_HEIGHT - 120, 120, 80)
+        # Exit train sits on the last stretch of ground, not over the void
+        # (bottom sits 72px below the ground top, same as the arrival train)
+        exit_x = self.level_width - 160
+        exit_ground = min(
+            r * TILE_SIZE for r in GROUND_ROWS
+            if self.layout[r][last_ground_col] in self.platform_tiles
+        )
+        self.exit_train_rect = pygame.Rect(exit_x, exit_ground + 72 - 80, 120, 80)
         self.transport_type = "train"
         self.train_rect = pygame.Rect(40, SCREEN_HEIGHT-120, 120,80)
         self.spawn_x = self.train_rect.left + 60
         self.spawn_y = self.train_rect.bottom - 60
-        # self.floor_tile = pygame.image.load(
-        #     "visuals/floor1.png"
-        # ).convert_alpha()
-        self.platform_tile = pygame.image.load("visuals/platform1.png").convert_alpha()
-        self.train_tile = pygame.image.load("visuals/train1.png").convert_alpha()
-        self.exit_train_tile = pygame.image.load("visuals/train1.png").convert_alpha()
-        self.sleep_monster_image = pygame.image.load(
-            "visuals/mobs/sleep_monster.png"
-        ).convert_alpha()
+        self.platform_tile = load_image("visuals/platform1.png")
+        self.train_tile = load_image("visuals/train1.png")
+        self.exit_train_tile = load_image("visuals/train1.png")
+        self.sleep_monster_image = load_image("visuals/mobs/sleep_monster.png")
 
         self.revisor_frames = [
-            pygame.image.load("visuals/mobs/train_rev_walk1.png").convert_alpha(),
-            pygame.image.load("visuals/mobs/train_rev_walk2.png").convert_alpha()
+            load_image("visuals/mobs/train_rev_walk1.png"),
+            load_image("visuals/mobs/train_rev_walk2.png")
         ]
+
+    def find_last_ground_col(self):
+        for col in range(len(self.layout[0]) - 1, -1, -1):
+            if any(self.layout[r][col] in self.platform_tiles for r in GROUND_ROWS):
+                return col
+        return len(self.layout[0]) - 1
 
     def load_level(self, layout):
         for row_index, row in enumerate(layout):
@@ -260,7 +186,8 @@ class Level:
                     text["x"] -= shift
                 # self.floor.x -= shift
                 self.exit_train_rect.x -= shift   
-                self.intro_text["x"] -= shift
+                if self.intro_text:
+                    self.intro_text["x"] -= shift
 
 
 
@@ -292,7 +219,8 @@ class Level:
                 #     image["x"] += shift
                 # self.floor.x += shift
                 self.exit_train_rect.x += shift   
-                self.intro_text["x"] += shift
+                if self.intro_text:
+                    self.intro_text["x"] += shift
 
 
     
@@ -331,16 +259,8 @@ class Level:
 
     def draw_background_signs(self, screen):
         for sign in self.background_signs:
-            image = self.sign_images[sign["name"]]
+            screen.blit(sign["img"], (sign["x"], sign["y"]))
 
-            screen.blit(
-                image,
-                (
-                    sign["x"],
-                    sign["y"]
-                )
-            )
-    
     def draw_background_images(self, screen):
         for bg in self.background_images:
             draw_x = bg["x"] - self.world_shift * bg["parallax"]
@@ -409,15 +329,16 @@ class Level:
         
         self.draw_background_signs(screen)
         self.draw_background_texts(screen)
-        self.draw_text_block(
-            screen,
-            self.intro_text["text"],
-            self.intro_text["x"],
-            self.intro_text["y"],
-            self.intro_text["width"],
-            self.ui_font,
-            self.intro_text["color"]
-        )
+        if self.intro_text:
+            self.draw_text_block(
+                screen,
+                self.intro_text["text"],
+                self.intro_text["x"],
+                self.intro_text["y"],
+                self.intro_text["width"],
+                self.ui_font,
+                self.intro_text["color"]
+            )
         
         
 
@@ -497,16 +418,22 @@ class Level:
             player.can_move = False
             player.scripted_velocity_x = 2  # walking right
 
-            if player.rect.x >= self.intro_start_x + self.intro_walk_distance:
+            walked_enough = player.rect.x >= self.intro_start_x + self.intro_walk_distance
+            # Safety: if something blocks the walk, don't stay stuck in the intro
+            timed_out = pygame.time.get_ticks() - self.intro_start_time > self.intro_duration
+            if walked_enough or timed_out:
                 player.scripted_velocity_x = 0
                 player.can_move = True
                 self.state = "playing"
         elif self.state == "exiting":
             player.scripted_velocity_x = 2
 
-            if player.rect.left > self.exit_train_rect.right:
+            boarded = player.rect.left > self.exit_train_rect.right
+            # Safety: if a wall blocks the walk-off, finish anyway
+            timed_out = pygame.time.get_ticks() - self.exit_start_time > 1500
+            if boarded or timed_out:
                 player.scripted_velocity_x = 0
-                print("LOAD NEXT LEVEL HERE")
+                self.finished = True
 
     def respawn_player(self, player):
         player.rect.topleft = (self.spawn_x, self.spawn_y)
@@ -554,6 +481,16 @@ class Level:
         return ground_y
 
 
+    def find_ground_below(self, x, y):
+        """Top of the closest platform at column x whose top is at or below y."""
+        best = None
+        for platform in self.platforms:
+            rect = platform["rect"]
+            if rect.left <= x < rect.right and rect.top >= y - 1:
+                if best is None or rect.top < best:
+                    best = rect.top
+        return best
+
     def update(self, player):
 
 
@@ -570,10 +507,7 @@ class Level:
             monster["rect"].x = monster["base_x"] + int(x_offset)
             monster["rect"].y = monster["base_y"] + int(y_offset)
 
-        # --- Hazard: falling into the void ---
-        if player.rect.top > SCREEN_HEIGHT + 50:
-            player.take_damage()
-            self.respawn_player(player)
+        # (Falling into the void is handled once, in game.py)
 
         # --- Monster collisions ---
         for monster in self.sleep_monsters:
@@ -667,6 +601,7 @@ class Level:
     def check_exit(self, player):
         if self.state == "playing" and player.rect.colliderect(self.exit_train_rect):
             self.state = "exiting"
+            self.exit_start_time = pygame.time.get_ticks()
             player.can_move = False
             player.scripted_velocity_x = 2
 
