@@ -1,5 +1,8 @@
 import pygame
 
+from assets import load_image
+from settings import SCREEN_WIDTH, SCREEN_HEIGHT
+
 MAP_IMAGE = None
 
 SELECTED_COLOR = (255, 180, 0)
@@ -11,7 +14,8 @@ def draw_map(screen, level_manager, mouse_pos=None):
     global MAP_IMAGE
 
     if MAP_IMAGE is None:
-        MAP_IMAGE = pygame.image.load("visuals/map1.png").convert()
+        # old 768x512 map is squeezed to the canvas until art/map1.png exists
+        MAP_IMAGE = load_image("visuals/map1.png", legacy_size=(SCREEN_WIDTH, SCREEN_HEIGHT), alpha=False)
 
     screen.blit(MAP_IMAGE, (0, 0))
 
@@ -23,10 +27,10 @@ def draw_map(screen, level_manager, mouse_pos=None):
 
         # Completed levels get a green outline
         if i < level_manager.current_index:
-            pygame.draw.rect(screen, DONE_COLOR, rect, 2, border_radius=4)
+            pygame.draw.rect(screen, DONE_COLOR, rect, 1, border_radius=1)
 
         if rect.collidepoint(mouse_pos):
-            pygame.draw.rect(screen, HOVER_COLOR, rect, 2, border_radius=4)
+            pygame.draw.rect(screen, HOVER_COLOR, rect, 1, border_radius=1)
 
         if i == level_manager.selected_index:
-            pygame.draw.rect(screen, SELECTED_COLOR, rect, 2, border_radius=4)
+            pygame.draw.rect(screen, SELECTED_COLOR, rect, 1, border_radius=1)

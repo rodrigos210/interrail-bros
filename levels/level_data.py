@@ -1,6 +1,6 @@
 # level_data.py
-# Grid: 13 rows tall, variable width. Tile size = 40px.
-# Screen = 768x512 (~19 tiles wide, ~12 tall). Levels scroll horizontally.
+# Grid: 10 rows tall, variable width. Tile size = 16px (settings.TILE_SIZE).
+# Screen = 240x160 (15 tiles wide, 10 tall). Levels scroll horizontally.
 #
 # Tile key:
 #   .  = empty
@@ -12,11 +12,16 @@
 #   S  = stone (light)          s = stone (dark)
 #   A  = sand (light)           a = sand (dark)
 #
-# Row 0-6  = sky / upper play area
-# Row 7-9  = main play zone (platforms, enemies)
-# Row 10   = ground top layer
-# Row 11   = ground mid layer
-# Row 12   = ground base layer
+# Row 0    = headroom (keep empty, the player's head goes here)
+# Row 1-4  = upper play area (platform tiers on rows 1 and 3 work well:
+#            each tier is a 2-row jump from the one below)
+# Row 5-7  = main play zone (obstacles, enemies)
+# Row 8    = ground top layer
+# Row 9    = ground base layer
+# Jump height is 3.5 tiles: from the ground you can reach row 5 tops.
+#
+# (Converted from the old 13-row grid: old rows 0, 1 and 12 were removed,
+#  so old row 3 is now row 1. The original is in _backup_pre_rescale/.)
 #
 # Each level starts with a train on the left, ends with an exit train on the right.
 # The player spawns just right of the left train.
@@ -29,29 +34,23 @@ LEVEL_1 = [
     # 0
     "........................................................................................................................................",
     # 1
-    "......................................................RRRRR...............................................RRRRR.......................",
+    ".................................................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR........................................",
     # 2
     "........................................................................................................................................",
     # 3
-    ".................................................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR........................................",
+    "......................................................RRRRR...............................................RRRRR.......................",
     # 4
     "........................................................................................................................................",
     # 5
-    "......................................................RRRRR...............................................RRRRR.......................",
-    # 6
-    "........................................................................................................................................",
-    # 7
     ".W.................................................................................................................................W..",
-    # 8
+    # 6
     ".w........WWW.........................................................WWW............................................................",
-    # 9
+    # 7
     "Pw........www.........................................................www............................................................",
-    # 10
+    # 8
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS...............................................................................................................",
-    # 11
+    # 9
     "ssssssssssssssssssssssssssssssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
-    # 12
-    "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
 ]
 
 # ---------------------------------------------------------------------------
@@ -63,29 +62,23 @@ LEVEL_2 = [
     # 0
     "...........................................................................................................",
     # 1
-    "............................MMMMM.............................................MMMMM......................",
+    "................RRRRR.......................................RRRRR.......................................",
     # 2
     "...........................................................................................................",
     # 3
-    "................RRRRR.......................................RRRRR.......................................",
+    ".....................MMMMMM..............MMMMMM................................MMMMMM...................",
     # 4
     "...........................................................................................................",
     # 5
-    ".....................MMMMMM..............MMMMMM................................MMMMMM...................",
-    # 6
-    "...........................................................................................................",
-    # 7
     ".W.....MMMM.............MMMM..............MMMM.............MMMM...............................W......",
-    # 8
+    # 6
     ".w.....mmmm.............mmmm..............mmmm.............mmmm...............................w......",
-    # 9
+    # 7
     "Pw.....mmmm....P.......mmmm..............mmmm.............mmmm...............................w......",
-    # 10
+    # 8
     "MMMMMMMMMMMM.......MMMMMMMMMMMM....MMMMMMMMMMMM.....MMMMMMMMMM....MMMMMMMMMMMMMMMMMMMMMMMMMMM......",
-    # 11
+    # 9
     "mmmmmmmmmmmmMMMMMMMmmmmmmmmmmmmMMMMmmmmmmmmmmmmmMMMMmmmmmmmmmmmMMMmmmmmmmmmmmmmmmmmmmmmmmmmmmm......",
-    # 12
-    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm......"
 ]
 
 # ---------------------------------------------------------------------------
@@ -97,29 +90,23 @@ LEVEL_3 = [
     # 0
     ".............................................................................................................",
     # 1
-    ".................................RRRRR................................................RRRRR...............",
+    "....................RRRRRR...............................RRRRRR...................................RRRRRR...",
     # 2
     ".............................................................................................................",
     # 3
-    "....................RRRRRR...............................RRRRRR...................................RRRRRR...",
+    ".................TTTTTTTTTT....................TTTTTTTTTT................................TTTTTTTTTT.......",
     # 4
     ".............................................................................................................",
     # 5
-    ".................TTTTTTTTTT....................TTTTTTTTTT................................TTTTTTTTTT.......",
-    # 6
-    ".............................................................................................................",
-    # 7
     ".W.....RRRR.............................RRRR...............................RRRR.......................W..",
-    # 8
+    # 6
     ".w.....TTTT.............................TTTT...............................TTTT.......................w..",
-    # 9
+    # 7
     "Pw.....TTTT......P......................TTTT.......P.......................TTTT.......................w..",
-    # 10
+    # 8
     "RRRRRRRRRRRRR.........RRRRRRRRRRRR.............RRRRRRRRRRRR.........RRRRRRRRRRR.........RRRRRRRRRRRR.",
-    # 11
+    # 9
     "TTTTTTTTTTTTTRRRRRRRRTTTTTTTTTTTTRRRRRRRRRRRRTTTTTTTTTTTTRRRRRRRRRTTTTTTTTTTTRRRRRRRTTTTTTTTTTTT.",
-    # 12
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT."
 ]
 
 # ---------------------------------------------------------------------------
@@ -131,29 +118,23 @@ LEVEL_4 = [
     # 0
     "...................................................................................................................",
     # 1
-    "...............................SSSSS................................................SSSSS...................",
+    "...............AAAAA.......................................AAAAA......................................AAAAA...",
     # 2
     "...................................................................................................................",
     # 3
-    "...............AAAAA.......................................AAAAA......................................AAAAA...",
+    "..................SSSSSS.......................SSSSSS...............................SSSSSS...................",
     # 4
     "...................................................................................................................",
     # 5
-    "..................SSSSSS.......................SSSSSS...............................SSSSSS...................",
-    # 6
-    "...................................................................................................................",
-    # 7
     ".W.....AAAA.......SSSS........AAAA.......SSSS.......AAAA.......SSSS.......AAAA.......................W.....",
-    # 8
+    # 6
     ".w.....aaaa.......ssss........aaaa.......ssss.......aaaa.......ssss.......aaaa.......................w.....",
-    # 9
+    # 7
     "Pw.....aaaa......P.ssss.......aaaa.......ssss......Paaaa.......ssss.......aaaa.......................w.....",
-    # 10
+    # 8
     "SSSSSSSSSSSS..........SSSSSSSSSS.........SSSSSSSSSS..........SSSSSSSSSSS.........SSSSSSSSSSSSSSSSSS.....",
-    # 11
+    # 9
     "ssssssssssssSSSSSSSSSSssssssssssSSSSSSSSSSssssssssssSSSSSSSSSSsssssssssssSSSSSSSSsssssssssssssssssss.....",
-    # 12
-    "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss....."
 ]
 
 # ---------------------------------------------------------------------------
@@ -165,29 +146,23 @@ LEVEL_5 = [
     # 0
     "......................................................................................................................",
     # 1
-    ".................SSSS..................................SSSS..................................SSSS...............",
+    "..........WWWW.....................................WWWW.....................................WWWW.................",
     # 2
     "......................................................................................................................",
     # 3
-    "..........WWWW.....................................WWWW.....................................WWWW.................",
+    ".................SSSS..................................SSSS..................................SSSS...............",
     # 4
     "......................................................................................................................",
     # 5
-    ".................SSSS..................................SSSS..................................SSSS...............",
-    # 6
-    "......................................................................................................................",
-    # 7
     ".W..SSSS....WWWW.....SSSS....WWWW....SSSS....WWWW....SSSS....WWWW....SSSS....WWWW....SSSS...............W....",
-    # 8
+    # 6
     ".w..ssss....wwww.....ssss....wwww....ssss....wwww....ssss....wwww....ssss....wwww....ssss...............w....",
-    # 9
+    # 7
     "Pw..ssss....wwww..P..ssss....wwww..P.ssss....wwww....ssss....wwww..P.ssss....wwww....ssss...............w....",
-    # 10
+    # 8
     "SSSSSSSSSSSSSSSS......SSSSSSSSSSSSSS......SSSSSSSSSSSSSS......SSSSSSSSSSSSSS......SSSSSSSSSSSSSSSSSSSSSS....",
-    # 11
+    # 9
     "ssssssssssssssssSSSSSSssssssssssssssSSSSSSssssssssssssssSSSSSSssssssssssssssSSSSSSssssssssssssssssssssss....",
-    # 12
-    "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss...."
 ]
 
 # ---------------------------------------------------------------------------
@@ -199,29 +174,23 @@ LEVEL_6 = [
     # 0
     "...............................................................................................................................",
     # 1
-    "............................AAAAA..................................................AAAAA......................",
+    "............SSSSS.......................................SSSSS.........................................SSSSS...",
     # 2
     "...............................................................................................................................",
     # 3
-    "............SSSSS.......................................SSSSS.........................................SSSSS...",
+    ".........................AAAAA..............AAAAA...............................AAAAA.......AAAAA.........",
     # 4
     "...............................................................................................................................",
     # 5
-    ".........................AAAAA..............AAAAA...............................AAAAA.......AAAAA.........",
-    # 6
-    "...............................................................................................................................",
-    # 7
     ".W...AAAA...........SSSS.........AAAA.............SSSS.........AAAA..............SSSS................W....",
-    # 8
+    # 6
     ".w...aaaa...........ssss.........aaaa.............ssss.........aaaa..............ssss................w....",
-    # 9
+    # 7
     "Pw...aaaa.....P.....ssss.........aaaa....P........ssss.........aaaa....P.........ssss................w....",
-    # 10
+    # 8
     "AAAAAAAAAA..........SSSSSSSSS..........AAAAAAAAAA..........SSSSSSSSSS.........AAAAAAAAAAAAAAAAAAAAAA....",
-    # 11
+    # 9
     "aaaaaaaaaaaSSSSSSSSAsssssssssAAAAAAAAAAAAaaaaaaaaaaaSSSSSSSSSSsssssssssAAAAAAAAAAaaaaaaaaaaaaaaaaaaaa....",
-    # 12
-    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...."
 ]
 
 # ---------------------------------------------------------------------------
@@ -233,29 +202,23 @@ LEVEL_7 = [
     # 0
     "...............................................................................................................................",
     # 1
-    ".........................MMMMM..............................................MMMMM...........................",
+    "..........MMMMMMM..................MMMMMMM..........................MMMMMMM..................................",
     # 2
     "...............................................................................................................................",
     # 3
-    "..........MMMMMMM..................MMMMMMM..........................MMMMMMM..................................",
+    ".....MMMMMM.....................................MMMMMM.....................................MMMMMM..........",
     # 4
     "...............................................................................................................................",
     # 5
-    ".....MMMMMM.....................................MMMMMM.....................................MMMMMM..........",
-    # 6
-    "...............................................................................................................................",
-    # 7
     ".W...MMMM..........MMMM.........MMMM.........MMMM.........MMMM..........MMMM.................W............",
-    # 8
+    # 6
     ".w...mmmm..........mmmm.........mmmm.........mmmm.........mmmm..........mmmm.................w............",
-    # 9
+    # 7
     "Pw...mmmm....P.....mmmm.....P...mmmm.....P...mmmm.........mmmm....P.....mmmm.................w............",
-    # 10
+    # 8
     "MMMMMMMMMM.........MMMMMMMMMM.......MMMMMMMMMM.......MMMMMMMMMM.......MMMMMMMMMMMMMMMMMMMMMMMM............",
-    # 11
+    # 9
     "mmmmmmmmmmMMMMMMMMMmmmmmmmmmmMMMMMMMmmmmmmmmmmMMMMMMMmmmmmmmmmmMMMMMMMmmmmmmmmmmmmmmmmmmmmmmmm............",
-    # 12
-    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm............"
 ]
 
 # ---------------------------------------------------------------------------
@@ -267,29 +230,23 @@ LEVEL_8 = [
     # 0
     "...................................................................................................................................",
     # 1
-    "....................................RRRRR..................................................RRRRR....................",
+    ".................AAAAA...........................................AAAAA.........................................AAAAA..",
     # 2
     "...................................................................................................................................",
     # 3
-    ".................AAAAA...........................................AAAAA.........................................AAAAA..",
+    "..............................RRRRRR................RRRRRR..........................RRRRRR....................",
     # 4
     "...................................................................................................................................",
     # 5
-    "..............................RRRRRR................RRRRRR..........................RRRRRR....................",
-    # 6
-    "...................................................................................................................................",
-    # 7
     ".W....AAAA.............RRRR..............AAAA..............RRRR.............AAAA.......................W....",
-    # 8
+    # 6
     ".w....aaaa.............TTTT..............aaaa..............TTTT.............aaaa.......................w....",
-    # 9
+    # 7
     "Pw....aaaa....P........TTTT.........P...aaaa.....P.........TTTT.....P......aaaa.......................w....",
-    # 10
+    # 8
     "AAAAAAAAAAA.............RRRRRRRRRR.............AAAAAAAAAA..............RRRRRRRRR.........AAAAAAAAAAAAA....",
-    # 11
+    # 9
     "aaaaaaaaaaaaAAAAAAAAAAAATTTTTTTTTTAAAAAAAAAAAAaaaaaaaaaaaARRRRRRRRRRRRTTTTTTTTTAAAAAAAAAaaaaaaaaaaaaaaa..",
-    # 12
-    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.."
 ]
 
 # ---------------------------------------------------------------------------
@@ -301,63 +258,61 @@ LEVEL_9 = [
     # 0
     "...............................................................................................................................",
     # 1
-    "....................MMMMM...................SSSSS.......................................MMMMM..................",
+    "......RRRRRR...............................MMMMM.......RRRRRR...............................SSSSS...........",
     # 2
     "...............................................................................................................................",
     # 3
-    "......RRRRRR...............................MMMMM.......RRRRRR...............................SSSSS...........",
+    "..............SSSSS.....MMMMM.................................SSSSS.....MMMMM.............................S..",
     # 4
     "...............................................................................................................................",
     # 5
-    "..............SSSSS.....MMMMM.................................SSSSS.....MMMMM.............................S..",
-    # 6
-    "...............................................................................................................................",
-    # 7
     ".W...RRRR....SSSS...MMMM....RRRR....SSSS....MMMM....RRRR....SSSS....MMMM....RRRR....SSSS..........W......",
-    # 8
+    # 6
     ".w...TTTT....ssss...mmmm....TTTT....ssss....mmmm....TTTT....ssss....mmmm....TTTT....ssss..........w......",
-    # 9
+    # 7
     "Pw...TTTT..P.ssss...mmmm.P..TTTT....ssss..P.mmmm....TTTT..P.ssss...mmmm.P..TTTT....ssss..........w......",
-    # 10
+    # 8
     "RRRRRRRRRR.....SSSSSSSSSS.....MMMMMMMMMM.....RRRRRRRRRR.....SSSSSSSSSS.....MMMMMMMMMMMMMMMMMMMMMM......",
-    # 11
+    # 9
     "TTTTTTTTTTRRRRRssssssssssMMMMMMmmmmmmmmmmRRRRRRRRRRRSSSSSSSSSSRRRRRmmmmmmmmmmTTTTTTTTTTTmmmmmmmmmm......",
-    # 12
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTmm......"
 ]
 
 
 # ===========================================================================
 # LEVEL CONFIG
 # Everything country-specific lives here, so a new level = new data, no code.
-# All x/y positions are WORLD coordinates (pixels from the level's left edge).
+# All x/y positions are in TILES from the level's top-left corner
+# (1 tile = 16px; fractions are fine, e.g. 4.5). Text sizes are in pixels:
+# the pixel font is crisp at 8 and 16.
 #
 #   name         short code shown on the map
 #   layout       tile grid above (rows may have different lengths; they are
 #                padded with "." automatically)
 #   backgrounds  list of {"path", "x", "y", "parallax"}  (parallax 0 = fixed)
 #   signs        list of {"path", "x", "y"}
-#   texts        list of {"text", "x", "y", "size", "color"}
-#   intro        {"text", "x", "y", "width", "color"} or None
+#   texts        list of {"text", "x", "y", "size", "color"}   (x, y = centre)
+#   intro        {"text", "x", "y", "width", "color"} or None   (x, y = top-left)
 #   sleep_monsters  list of (x, y) positions
 # ===========================================================================
 
-GROUND_Y = 512 - 140  # SCREEN_HEIGHT - 140: just above the ground row
+CITY_Y = 5.8          # city names, just above the obstacles
+CITY_SIZE = 16
+CITY_COLOR = (40, 40, 40)
 
 LEVELS = [
     {
         "name": "POL",
         "layout": LEVEL_1,
         "backgrounds": [
-            {"path": "visuals/backgrounds/pol_bg_5.png", "x": 0, "y": -100, "parallax": 0.05},
+            {"path": "visuals/backgrounds/pol_bg_5.png", "x": 0, "y": -4.5, "parallax": 0.05},
         ],
         "signs": [
-            {"path": "visuals/placas/warsaw_placa.png", "x": 170, "y": 512 - 150},
+            {"path": "visuals/placas/warsaw_placa.png", "x": 4.25, "y": 7.05},
         ],
         "texts": [
-            {"text": "Pica",     "x": 20,   "y": 512 - 190, "size": 15, "color": "white"},
-            {"text": "KRAKÓW",   "x": 1300, "y": 512 - 200, "size": 32, "color": (40, 40, 40)},
-            {"text": "OŚWIĘCIM", "x": 2500, "y": 512 - 200, "size": 32, "color": (40, 40, 40)},
+            {"text": "Pica",     "x": 0.5,  "y": 6.05,   "size": 8,  "color": "white"},
+            {"text": "KRAKÓW",   "x": 32.5, "y": CITY_Y, "size": CITY_SIZE, "color": CITY_COLOR},
+            {"text": "OŚWIĘCIM", "x": 62.5, "y": CITY_Y, "size": CITY_SIZE, "color": CITY_COLOR},
         ],
         "intro": {
             "text": (
@@ -368,33 +323,33 @@ LEVELS = [
                 "Mas nos próximos ele vai te logicamente perseguir \n"
                 "e não há como te livrares dele."
             ),
-            "x": 100, "y": 512 - 400, "width": 500, "color": (255, 255, 255),
+            "x": 2.5, "y": 1.25, "width": 12.5, "color": (255, 255, 255),
         },
-        "sleep_monsters": [(600, GROUND_Y)],
+        "sleep_monsters": [(15, 7.2)],
     },
     # --- Placeholders: replace texts/backgrounds/signs as you make the art ---
     {"name": "AUS", "layout": LEVEL_2, "backgrounds": [], "signs": [],
-     "texts": [{"text": "WIEN", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "texts": [{"text": "WIEN", "x": 15, "y": CITY_Y, "size": CITY_SIZE, "color": CITY_COLOR}],
      "intro": None, "sleep_monsters": []},
     {"name": "SVK", "layout": LEVEL_3, "backgrounds": [], "signs": [],
-     "texts": [{"text": "BRATISLAVA", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "texts": [{"text": "BRATISLAVA", "x": 15, "y": CITY_Y, "size": CITY_SIZE, "color": CITY_COLOR}],
      "intro": None, "sleep_monsters": []},
     {"name": "HUN", "layout": LEVEL_4, "backgrounds": [], "signs": [],
-     "texts": [{"text": "BUDAPEST", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "texts": [{"text": "BUDAPEST", "x": 15, "y": CITY_Y, "size": CITY_SIZE, "color": CITY_COLOR}],
      "intro": None, "sleep_monsters": []},
     {"name": "SER", "layout": LEVEL_5, "backgrounds": [], "signs": [],
-     "texts": [{"text": "BEOGRAD", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "texts": [{"text": "BEOGRAD", "x": 15, "y": CITY_Y, "size": CITY_SIZE, "color": CITY_COLOR}],
      "intro": None, "sleep_monsters": []},
     {"name": "MON", "layout": LEVEL_6, "backgrounds": [], "signs": [],
-     "texts": [{"text": "MONTENEGRO", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "texts": [{"text": "MONTENEGRO", "x": 15, "y": CITY_Y, "size": CITY_SIZE, "color": CITY_COLOR}],
      "intro": None, "sleep_monsters": []},
     {"name": "BHZ", "layout": LEVEL_7, "backgrounds": [], "signs": [],
-     "texts": [{"text": "SARAJEVO", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "texts": [{"text": "SARAJEVO", "x": 15, "y": CITY_Y, "size": CITY_SIZE, "color": CITY_COLOR}],
      "intro": None, "sleep_monsters": []},
     {"name": "CRO", "layout": LEVEL_8, "backgrounds": [], "signs": [],
-     "texts": [{"text": "ZAGREB", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "texts": [{"text": "ZAGREB", "x": 15, "y": CITY_Y, "size": CITY_SIZE, "color": CITY_COLOR}],
      "intro": None, "sleep_monsters": []},
     {"name": "SVN", "layout": LEVEL_9, "backgrounds": [], "signs": [],
-     "texts": [{"text": "LJUBLJANA", "x": 600, "y": 512 - 200, "size": 32, "color": (40, 40, 40)}],
+     "texts": [{"text": "LJUBLJANA", "x": 15, "y": CITY_Y, "size": CITY_SIZE, "color": CITY_COLOR}],
      "intro": None, "sleep_monsters": []},
 ]

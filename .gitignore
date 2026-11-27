@@ -19,3 +19,9 @@ build/
 dist/
 
 
+
+# Rescale leftovers (safe to delete)
+_backup_pre_rescale/
+_rescale_shots/
+
+.pxo

@@ -3,16 +3,17 @@ from levels.level_data import LEVELS
 
 class LevelManager:
     def __init__(self):
+        # Rects sit on the country labels of the 240x160 map
         self.levels = [
-            {"name": "POL", "rect": pygame.Rect(70, 215, 58, 32).inflate(-6, -6)},
-            {"name": "AUS", "rect": pygame.Rect(200, 215, 52, 28).inflate(-6, -6)},
-            {"name": "SVK", "rect": pygame.Rect(300, 250, 52, 28).inflate(-6, -6)},
-            {"name": "HUN", "rect": pygame.Rect(400, 270, 52, 28).inflate(-6, -6)},
-            {"name": "SER", "rect": pygame.Rect(550, 290, 52, 28).inflate(-6, -6)},
-            {"name": "MON", "rect": pygame.Rect(650, 320, 52, 28).inflate(-6, -6)},
-            {"name": "BHZ", "rect": pygame.Rect(430, 320, 52, 28).inflate(-6, -6)},
-            {"name": "CRO", "rect": pygame.Rect(380, 295, 52, 28).inflate(-6, -6)},
-            {"name": "SVN", "rect": pygame.Rect(340, 265, 52, 28).inflate(-6, -6)},
+            {"name": "POL", "rect": pygame.Rect(23, 66, 16, 8)},
+            {"name": "AUS", "rect": pygame.Rect(64, 66, 14, 8)},
+            {"name": "SVK", "rect": pygame.Rect(93, 77, 14, 8)},
+            {"name": "HUN", "rect": pygame.Rect(125, 83, 15, 8)},
+            {"name": "SER", "rect": pygame.Rect(167, 83, 15, 8)},
+            {"name": "MON", "rect": pygame.Rect(212, 96, 16, 8)},
+            {"name": "BHZ", "rect": pygame.Rect(142, 105, 14, 8)},
+            {"name": "CRO", "rect": pygame.Rect(111, 101, 15, 8)},
+            {"name": "SVN", "rect": pygame.Rect(65, 95, 15, 8)},
         ]
 
         self.current_index = 0      # progress

@@ -2,34 +2,54 @@
 
 import os
 
-# Internal game resolution: all game logic, levels and art use this.
-SCREEN_WIDTH = 768
-SCREEN_HEIGHT = 512
+# ---------------------------------------------------------------------------
+# Resolution
+# ---------------------------------------------------------------------------
+# The game is drawn on a small 240x160 canvas (Game Boy Advance size) and then
+# blown up by a whole number with nearest-neighbour scaling, so every art pixel
+# becomes a crisp square block:
+#   handheld panel 480x320 -> x2     PC window -> x4 (960x640)
+SCREEN_WIDTH = 240
+SCREEN_HEIGHT = 160
 
-# Physical output. On the PC the window is the game resolution.
-# On the handheld, run with:  INTERRAIL_HANDHELD=1 python3 main.py
-# and every frame is scaled down to the 480x320 TFT (same 3:2 shape, factor 0.625).
-HANDHELD = os.environ.get("INTERRAIL_HANDHELD") == "1"
+TILE_SIZE = 16                 # one grid cell, in canvas pixels
+ROWS = SCREEN_HEIGHT // TILE_SIZE   # 10 rows visible
 
-if HANDHELD:
-    DISPLAY_WIDTH, DISPLAY_HEIGHT = 480, 320
-    FULLSCREEN = True
+# Old art was drawn for 40px tiles. Until an asset is redrawn (put the new file
+# under art/, see assets.py) it is shrunk by this factor so the game still runs.
+LEGACY_ART_SCALE = TILE_SIZE / 40   # 0.4
+
+# Physical output. Run options (hh, hdmi, pv, lvl=..., fps...) are read in
+# options.py -- see `python3 main.py help`.
+from options import HANDHELD, PREVIEW, START_AT, SCALE as _SCALE_OPT
+
+if HANDHELD or PREVIEW:
+    SCALE = 2
 else:
-    DISPLAY_WIDTH, DISPLAY_HEIGHT = SCREEN_WIDTH, SCREEN_HEIGHT
-    FULLSCREEN = False
+    SCALE = _SCALE_OPT or 4
+DISPLAY_WIDTH, DISPLAY_HEIGHT = SCREEN_WIDTH * SCALE, SCREEN_HEIGHT * SCALE
+FULLSCREEN = False   # the handheld draws to the panel itself, not via a window
 
-# Smooth scaling looks nicer at 0.625x but costs more CPU.
-# If the Pi Zero can't hold 60 FPS, set this to False (nearest-neighbour).
-SMOOTH_SCALE = True
+# Game logic always runs at this rate, however many frames the screen can show
+# (the SPI panel manages ~6-10 fps; the game must not go slow-motion).
+UPDATES_PER_SECOND = 60
+
+# Where the game starts (START_AT, from options.py):
+#   lvl=map -> skip the title, open the map;  lvl=3 -> straight into level 3
 
 FPS = 60
 
-GRAVITY = 0.8
-PLAYER_SPEED = 5
-JUMP_FORCE = -15
+# ---------------------------------------------------------------------------
+# Physics (canvas pixels per frame). Old 40px-tile values x 0.4, same feel.
+# Jump height = JUMP_FORCE^2 / (2*GRAVITY) = 56px = 3.5 tiles.
+# ---------------------------------------------------------------------------
+GRAVITY = 0.32
+PLAYER_SPEED = 2
+JUMP_FORCE = -6
+STOMP_BOUNCE = -3.2
 
 BG_COLOR = (135, 206, 235)  # céu
 
-CAMERA_LEFT_THRESHOLD = 200
-CAMERA_RIGHT_THRESHOLD = 400
-
+# Camera dead zone: the camera only moves when the player leaves this band
+CAMERA_LEFT_THRESHOLD = 64
+CAMERA_RIGHT_THRESHOLD = 120
